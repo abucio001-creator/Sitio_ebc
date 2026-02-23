@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Diario de Gratitud 🌸 - Daily Bloom</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #fffafc;
+      font-family: "Poppins", sans-serif;
+      color: #333;
+    }
+
+    header {
+      background-color: #ffb6c1;
+      text-align: center;
+      padding: 60px 20px;
+      border-bottom-left-radius: 100px;
+      color: #fff;
+    }
+
+    textarea {
+      border-radius: 15px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      resize: none;
+    }
+
+    .entry-card {
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      transition: all 0.3s;
+    }
+
+    .entry-card:hover {
+      background-color: #ffe4ec;
+    }
+
+    .date {
+      font-weight: bold;
+      color: #e75480;
+    }
+
+    footer {
+      background-color: #ffb6c1;
+      text-align: center;
+      padding: 20px;
+      border-top-right-radius: 80px;
+      margin-top: 60px;
+      color: white;
+    }
+
+    #historial {
+      max-height: 400px;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🌸 Mi Diario de Gratitud 🌸</h1>
+    <p>Guarda tus pensamientos positivos</p>
+    <a href="Paginaprincipal.html" class="btn btn-light mt-3">← Volver a inicio</a>
+  </header>
+
+  <main class="container mt-5 text-center">
+    <h3>✨ Escribe tu entrada de hoy</h3>
+    <textarea id="gratitud" class="form-control w-75 mx-auto mt-3" rows="4" placeholder="Hoy agradezco por..."></textarea>
+    <button class="btn btn-success mt-3" onclick="guardarGratitud()">Guardar en mi diario</button>
+
+    <section class="mt-5">
+      <h4>Mi Diario Personal</h4>
+      <button class="btn btn-outline-secondary mt-3" 
+              data-bs-toggle="collapse" 
+              data-bs-target="#diarioCollapse" 
+              aria-expanded="false" 
+              aria-controls="diarioCollapse" 
+              id="toggleBtn">
+        🔒 Mostrar mi diario
+      </button>
+
+      <div class="collapse mt-4" id="diarioCollapse">
+        <div id="historial" class="text-start w-75 mx-auto"></div>
+        <button class="btn btn-outline-danger mt-4" onclick="borrarTodo()">🗑️ Borrar todo el diario</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Daily Bloom 🌸 | Andrea y Michelle</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // 🌸 Guardar gratitud en diario
+    function guardarGratitud() {
+      const texto = document.getElementById("gratitud").value.trim();
+      if (!texto) {
+        alert("Por favor escribe algo antes de guardar 💕");
+        return;
+      }
+
+      const fecha = new Date();
+      const dia = fecha.toLocaleDateString();
+      const hora = fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const entrada = { texto, dia, hora };
+
+      let diario = JSON.parse(localStorage.getItem("diarioGratitud")) || [];
+      diario.unshift(entrada);
+      localStorage.setItem("diarioGratitud", JSON.stringify(diario));
+
+      document.getElementById("gratitud").value = "";
+      mostrarDiario();
+      alert("💖 Tu entrada ha sido guardada en el diario.");
+    }
+
+    // 🌼 Mostrar las entradas
+    function mostrarDiario() {
+      const historial = document.getElementById("historial");
+      const diario = JSON.parse(localStorage.getItem("diarioGratitud")) || [];
+
+      if (diario.length === 0) {
+        historial.innerHTML = "<p class='text-muted'>Tu diario está vacío 🌸</p>";
+        return;
+      }
+
+      historial.innerHTML = diario
+        .map(entry => `
+          <div class="entry-card">
+            <div class="date">📅 ${entry.dia} - 🕒 ${entry.hora}</div>
+            <p>${entry.texto}</p>
+          </div>
+        `)
+        .join("");
+    }
+
+    // 🪻 Borrar todo el diario
+    function borrarTodo() {
+      if (confirm("¿Seguro que quieres borrar todo tu diario? 💭")) {
+        localStorage.removeItem("diarioGratitud");
+        mostrarDiario();
+        alert("🗑️ Diario eliminado con éxito.");
+      }
+    }
+
+    // 🪴 Cargar historial
+    document.addEventListener("DOMContentLoaded", mostrarDiario);
+
+    // 🔒 Cambiar texto del botón al abrir/cerrar el colapso
+    const collapseElement = document.getElementById("diarioCollapse");
+    const toggleBtn = document.getElementById("toggleBtn");
+
+    collapseElement.addEventListener("show.bs.collapse", () => {
+      toggleBtn.textContent = "🔓 Ocultar mi diario";
+    });
+
+    collapseElement.addEventListener("hide.bs.collapse", () => {
+      toggleBtn.textContent = "🔒 Mostrar mi diario";
+    });
+  </script>
+</body>
+</html>
